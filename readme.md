@@ -224,7 +224,7 @@
 		"2": User{"Sally"},
 	}
 
-	u1 := &m["People"]
+	u1 := &m["People"] // COMPILE ERROR
 	fmt.Println(u1)
   }
   ```
@@ -233,6 +233,33 @@
 - You can do the same with slices, but it's a bad idea (stale pointer risk when backing array reallocates).
 
 
-
-
-
+- If you use : operator, then capacity of new slice = capacity of underlying array.
+  ```go
+  func main() {
+      // &a: address of slice struct
+      // %p, a: real address of underlying array
+      a := []int{1, 2, 3}
+      b := a[:1]
+      c := b[:2]
+  
+      // a, b, c, d share same array
+      fmt.Printf("%#v, %d %d %p\n", a, len(a), cap(a), a)
+      fmt.Printf("%#v, %d %d %p\n", b, len(b), cap(b), b)
+      fmt.Printf("%#v, %d %d %p\n", c, len(c), cap(c), c)
+  
+      d := a[0:1:1] // [i:j:k] j-i = len and k-i = cap
+      fmt.Printf("%#v, %d %d %p\n", d, len(d), cap(d), d)
+  
+      d = append(d, -1) // new array allocated doesn't impact a
+      fmt.Printf("%#v, %d %d %p\n", d, len(d), cap(d), d)
+  
+      // changing a via c
+      c = append(c, 5)
+      fmt.Println("_______________________________________")
+      fmt.Printf("%#v, %d %d %p\n", a, len(a), cap(a), a)
+      fmt.Printf("%#v, %d %d %p\n", b, len(b), cap(b), b)
+      fmt.Printf("%#v, %d %d %p\n", c, len(c), cap(c), c)
+      fmt.Printf("%#v, %d %d %p\n", d, len(d), cap(d), d)
+  }
+  ```
+  

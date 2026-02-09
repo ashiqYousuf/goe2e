@@ -43,7 +43,93 @@
   is inefficient (as you have to go through a pointer all the time) and there's more work for the garbage collector
   as well.
 
+
+
+## Concurrency & Parallelism
+
+
+- Concurrency: Dealing with multiple things at the same time.
+
+
+- Parallelism: Actually doing multiple things at the same time. Its a subset of concurrency means it can not exist
+  without concurrency.
+
+
+- A CPU core can execute exactly ONE instruction at a time.
+
+  - Single-Core CPU: 1 instruction at any instant.
+  - Multi-Core CPU: N instructions at the same instant (1 per core).
+  - Everything else (threads, goroutines) is illusion created by the OS + runtime.
+
+
+- Process: Process is an:
+
+  - An independent address space.
+  - Has its own memory.
+  - Has at least one thread.
+  - Is scheduled by the OS (fork).
+  - Creation cost is high.
+  - Two processes are isolated by default, they can communicate via: sockets, files etc.
+
+
+- Thread: Thread is a:
+
+  - Unit of execution inside a process.
+  - Shares (Threads share memory):
+    - Heap
+    - Globals
+    - File descriptors
+  - Weak isolation unlike processes.
+  - Creation cost is low.
+  - A process can have N threads.
+
+
+- Context Switching: CPU stops running thread and starts another by saving/restoring:
+  - Registers
+  - Stack Pointer
+  - Instruction Pointer
+  - Might create performance issue.
+
+
+- CPU Bound task:
+
+  - Spends most time on CPU.
+  - Example: Image Processing, Hashing etc.
+  - Performance limited by CPU speed.
+
+
+- IO Bound task:
+
+  - Spends most time on I/O operation.
+  - Example: HTTP Calls, file read/write, DB queries.
+  - Performance limited by IO latency.
+
   
+- Concurrency only helps IO Bound tasks not CPU bound [Single Core]. CPU is not busy during IO wait.
+
+  - Example with single core:
+    - Without concurrency:
+      - Task A - HTTP Call -> 200 ms
+      - Task B - HTTP Call -> 100 ms
+      - Total = 300ms
+    - With concurrency:
+      - CPU schedules A
+      - A waits
+      - CPU schedules B
+      - Both Wait Together
+      - Total = MAX(200, 100) = 200ms approximately
+
+
+- Does Concurrency help CPU bound tasks?
+
+  - Single Core:
+    - No.
+    - Context Switching makes it worse.
+  - Multi Core:
+    - Yes.
+    - Because tasks can truely run in parallel.
+
+
 
 ## Golang Closures [Only Go <1.22 version gotchas]:
 
